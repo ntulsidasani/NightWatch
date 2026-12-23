@@ -24,6 +24,16 @@ docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml dow
 
 Use `down -v` only when you intend to delete local database data. The checked-in example password is for local development only.
 
+Docker Engine and the Compose plugin must be installed and available on `PATH` for these commands.
+
+## Render demo deployment
+
+The repository-root `render.yaml` defines a Render Blueprint for the frontend as a static site. It builds from `frontend/`, publishes `dist/`, uses mock mode, and rewrites client-side routes to `index.html`. It does not create a database or API service because mock mode does not use PostgreSQL and the backend is not implemented.
+
+To deploy, push the repository to a Git provider supported by Render, create a Blueprint from that repository in the Render dashboard, and select the repository-root `render.yaml`. The Blueprint is configuration; it does not create or change services until connected in Render. No credentials are needed for this mock demo.
+
+This deploys a hosted UI demo only. Do not switch `VITE_API_MODE` to `api` until the backend exists and its routes, response envelopes, authentication, CORS, and CSRF behavior are confirmed. PostgreSQL remains unused until backend persistence is implemented.
+
 ## Frontend development
 
 ```sh
@@ -50,12 +60,11 @@ The API module is still an architecture scaffold. Compose therefore does not sta
 
 Confirm the frontend's proposed v1 routes, aggregate incident-detail response, page envelopes, and auth/CORS/CSRF behavior with API owners using the checklist in `frontend/README.md`. Do not expose a backend session secret to the browser build.
 
-## Security and AWS prerequisites
+## Security and deployment prerequisites
 
-- Local writes and automation are disabled; no AWS provider or cloud credentials are configured.
+- Local writes and automation are disabled. No AWS integration is planned for this deployment; Render is the selected hosting platform.
 - Do not add production credentials to `.env`, Compose files, or frontend build arguments.
-- Before AWS reads are enabled, document account and region allowlists, evidence scope, CloudTrail access, retention/redaction, network egress, role assumption, and audit requirements.
-- Keep investigation identities read-only. Any executor role must be separate and scoped to reviewed registered actions/resources.
-- Production deployment requires reviewed TLS/session protections, database encryption/backups, audit retention, health monitoring, alerting, secret rotation, and an independently operable kill switch.
+- Before enabling API workflows, define authentication, authorization, retention/redaction, network access, audit, backup, monitoring, alerting, secret rotation, and a kill switch.
+- Keep investigation identities read-only. Any executor identity must be separate and scoped to reviewed registered actions/resources.
+- Render service creation and deployment have not been run from this workspace. CI workflows are not included in this scoped infrastructure implementation.
 
-No cloud resources are provisioned here. CI workflows belong outside the two assigned directories and are not included in this scoped implementation.
